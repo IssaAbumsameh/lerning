@@ -19,6 +19,8 @@
   .backhome { display: inline-block; margin: 0 0 14px; color: inherit; opacity: .75; text-decoration: none; font-weight: 700; }
   .backhome:hover { opacity: 1; }
   .twobtn #invReset { grid-column: 1 / -1; }
+  .invrest { margin: 14px 18px; }
+  .invrest > summary { font-weight: 800; font-size: 1.05rem; cursor: pointer; padding: 6px 0; }
 </style>
 </head>
 <body>
@@ -66,7 +68,8 @@
           <p class="note" id="invShareNote"></p>
         </section>
 
-        <div class="restmark">باقي التفاصيل <span class="optional">(اختياري: الفاتورة بتمشي بدونها)</span></div>
+        <details class="firstcount invrest" id="invRest">
+          <summary>باقي التفاصيل <span class="optional">(اختياري: الفاتورة بتمشي بدونها)</span></summary>
 
         <section class="step">
           <h3><span class="stepno">4</span> البضاعة والمنافذ</h3>
@@ -113,17 +116,7 @@
         </section>
 
         <section class="step">
-          <h3><span class="stepno">6</span> التوقيع والـ QR</h3>
-          <fieldset>
-            <legend>التوقيع <span class="optional">(عبد العزيز ابو مسامح)</span></legend>
-            <div class="chips" id="invSign">
-              <label><input type="radio" name="invSign" value="موسى"><span>موسى</span></label>
-              <label><input type="radio" name="invSign" value="محمد"><span>محمد</span></label>
-              <label><input type="radio" name="invSign" value="عيسى"><span>عيسى</span></label>
-              <label><input type="radio" name="invSign" value="أحمد"><span>أحمد</span></label>
-              <label><input type="radio" name="invSign" value="" checked><span>بدون توقيع</span></label>
-            </div>
-          </fieldset>
+          <h3><span class="stepno">6</span> رمز QR</h3>
           <fieldset>
             <legend>رمز QR لبيانات الفاتورة</legend>
             <div class="chips seg" id="invQr">
@@ -149,6 +142,7 @@
             <button type="button" id="invNotePlus" aria-label="تكبير الخط">+</button>
           </div>
         </section>
+        </details>
 
         <div class="submitbar">
           <div class="twobtn">
@@ -174,6 +168,6 @@
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="logo.js"></script>
-<script src="invoice.js?v=1"></script>
+<script src="invoice.js?v=2"></script>
 </body>
 </html>

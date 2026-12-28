@@ -1,5 +1,5 @@
 // AZIflow invoice bot. The form and the drawing are the ATS manager's stand-alone invoice, carried over as they are.
-// Changed here: both contact numbers are under Eng. Issa, the stamp is chosen by a second download button, no archive.
+// Changed here: both contact numbers are under Eng. Issa, the stamp is chosen by a second download button, no signature, no archive.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -239,7 +239,7 @@
     return { mixed: mixed, cars: cars, amounts: amounts, total: total, net: net, vat: Math.round((total - net) * 100) / 100, any: amounts.some(function (v) { return v !== null; }),
       typedRef: emptyTruck ? "" : clean($("invRefNo").value, 24), bayan: bayan, bayanShow: emptyTruck ? "شاحنة فارغة" : bayan, emptyTruck: emptyTruck, typedNo: clean($("invNo").value, 20), no: clean($("invNo").value, 20), date: d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4), iso: d,
       stamp: invStampOn,
-      sign: document.querySelector('input[name="invSign"]:checked').value,
+      sign: "",
       qr: document.querySelector('input[name="invQr"]:checked').value === "1",
       back: document.querySelector('input[name="invBack"]:checked').value === "1",
       noteSize: invNoteSize,
@@ -865,12 +865,11 @@
     $("invCars").textContent = ""; invAddCar();
     ["invBayan", "invRefNo", "invNo", "invGoods"].forEach(function (id) { $(id).value = ""; });
     $("invType").value = "عبور / Transit"; $("invDest").value = ""; $("invFrom").value = "";
-    document.querySelector('input[name="invSign"][value=""]').checked = true;
     document.querySelector('input[name="invQr"][value="0"]').checked = true;
     document.querySelector('input[name="invKind"][value="bayan"]').checked = true; invKindShow();
     document.querySelector('input[name="invBack"][value="1"]').checked = true; $("invNotes").value = ""; invNoteSize = 25; $("invNoteSize").textContent = "25"; $("invDate").value = isoDate(new Date());
     INV_ITEMS.forEach(function (x, i) { $("invItem" + i).value = ""; });
-    $("invMoreBox").open = false;
+    $("invMoreBox").open = false; $("invRest").open = false;
     invDraw();
   }
   $("invForm").addEventListener("input", function () { invRowsShow(); invDraw(); });
