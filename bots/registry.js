@@ -10,6 +10,12 @@ window.AZI_BOTS = [
     id: "transit-invoice",
     title: "فاتورة",
     icon: "🧾",
+    tags: ["PDF"],
+  },
+  {
+    id: "transit-invoice-old",
+    title: "الفاتورة القديمة",
+    icon: "📊",
     tags: ["PDF", "Excel"],
   },
   {

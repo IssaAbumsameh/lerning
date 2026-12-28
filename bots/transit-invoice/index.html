@@ -4,98 +4,176 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="manifest" href="../../manifest.webmanifest">
-<meta name="theme-color" content="#0f2027">
+<meta name="theme-color" content="#0a2410">
 <link rel="icon" type="image/png" href="../../shared/brand/favicon.png">
 <link rel="apple-touch-icon" href="../../shared/brand/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AZIflow">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>بوت فاتورة - AZIflow</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../shared/azi.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Amiri:ital,wght@1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ats.css?v=1">
 <style>
-  /* خاص بهذا البوت */
-  .calcBox { background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.2); border-radius:10px; padding:14px 16px; margin-bottom:4px; }
-  .calcBox .note { color:rgba(255,255,255,0.5); font-size:12px; margin:0 0 8px; }
-  .calcRow { display:flex; justify-content:space-between; padding:4px 0; }
-  .calcRow .l { color:rgba(255,255,255,0.6); font-size:13px; }
-  .calcRow .v { font-family:monospace; color:rgba(255,255,255,0.9); font-size:13px; }
-  .calcRow.bold .v { color:#34d399; font-weight:700; font-size:15px; }
-  .driverRow { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
-  .driverNum { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.5); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .driverRow input { flex:1; min-width:0; }
-
-  /* شكل الفاتورة (يُصوَّر إلى PDF) */
-  .inv { width:760px; background:#fff; color:#000; font-family:'Rubik','Segoe UI',Tahoma,Arial,sans-serif; direction:rtl; padding:0 0 20px; }
-  .inv-hdr img { width:100%; display:block; }
-  .inv-contact { display:flex; justify-content:space-between; font-size:11px; font-weight:700; padding:4px 14px 0; }
-  .inv-body { padding:0 14px; }
-  .inv-titlebar { display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:700; margin:10px 0 12px; flex-wrap:wrap; }
-  .inv-titlebar .v { border-bottom:1px solid #555; padding:0 14px 2px; min-width:70px; text-align:center; font-weight:600; }
-  table.t { width:100%; border-collapse:collapse; table-layout:fixed; }
-  .t td { border:1px solid #1f7a33; padding:6px 6px; font-size:12.5px; vertical-align:middle; }
-  .lblc { background:#e8f5e9; font-weight:700; text-align:center; }
-  .ctr { text-align:center; } .rgt { text-align:right; }
-  .en { font-size:9.5px; color:#555; font-weight:400; }
-  .amt { font-family:monospace; text-align:center; } .gap { height:8px; }
+  .backhome { display: inline-block; margin: 0 0 14px; color: inherit; opacity: .75; text-decoration: none; font-weight: 700; }
+  .backhome:hover { opacity: 1; }
+  .twobtn #invReset { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
-<div class="wrapper">
-  <a class="backLink" href="../../index.html">→ كل البوتات</a>
+<main>
+  <a class="backhome" href="../../index.html">→ كل البوتات</a>
+  <header>
+    <h1>الفاتورة</h1>
+    <img id="brand" alt="شعار AZIflow" width="69" height="64">
+  </header>
+  <div id="view-invoice" class="view">
+    <p class="lead" style="margin:0 0 16px">فاتورة مستقلة: عبّي الخانات ونزّلها PDF.</p>
+    <div class="invwork">
+      <form class="panel entry" id="invForm" autocomplete="off">
+        <div class="cardhead" style="cursor:default">فاتورة جديدة</div>
 
-  <div class="header">
-    <div class="icon">🧾</div>
-    <h1>بوت فاتورة</h1>
-    <p>أملأ البيانات وحمّل الفاتورة PDF أو Excel</p>
-    <div class="badge"><span style="color:#34d399">●</span> AZIflow Transit</div>
+        <section class="step">
+          <h3><span class="stepno">1</span> رقم البيان</h3>
+          <div class="chips seg" id="invKind">
+            <label><input type="radio" name="invKind" value="bayan" checked><span>رقم بيان</span></label>
+            <label><input type="radio" name="invKind" value="empty"><span>شاحنة فارغة</span></label>
+          </div>
+          <div class="fieldgrid">
+            <label class="field" for="invBayan" id="invBayanBox">رقم البيان *
+              <input type="text" id="invBayan" maxlength="20" inputmode="numeric" dir="ltr" style="text-align:right">
+            </label>
+            <label class="field" for="invRefNo" id="invRefBox">الرقم المرجعي للبيان
+              <input type="text" id="invRefNo" maxlength="24" dir="ltr" style="text-align:right" placeholder="فاضي = تلقائي">
+            </label>
+          </div>
+        </section>
+
+        <section class="step">
+          <h3><span class="stepno">2</span> رقم السيارة واسم السائق</h3>
+          <div id="invCars"></div>
+          <button type="button" class="quiet addcar" id="invAddCar">+ إضافة مركبة</button>
+        </section>
+
+        <section class="step">
+          <h3><span class="stepno">3</span> التاريخ واتعاب التخليص</h3>
+          <div class="fieldgrid" id="invMust">
+            <label class="field" for="invDate">التاريخ *
+              <input type="date" id="invDate">
+            </label>
+          </div>
+          <p class="note" id="invShareNote"></p>
+        </section>
+
+        <div class="restmark">باقي التفاصيل <span class="optional">(اختياري: الفاتورة بتمشي بدونها)</span></div>
+
+        <section class="step">
+          <h3><span class="stepno">4</span> البضاعة والمنافذ</h3>
+          <div class="fieldgrid">
+            <label class="field full" for="invGoods">نوع البضاعة
+              <select id="invGoods" class="edge country">
+                <option value="">بدون</option>
+                <option value="مبرد">مبرد</option>
+                <option value="غير مبرد">غير مبرد</option>
+              </select>
+            </label>
+            <div class="field countrybox">
+              <label for="invFrom">منفذ الدخول</label>
+              <input type="text" id="invFrom" maxlength="30" dir="auto" autocomplete="off" placeholder="منفذ أو دولة…" spellcheck="false">
+              <div class="results invsug" id="invFromSug"></div>
+            </div>
+            <div class="field countrybox">
+              <label for="invDest">منفذ الخروج</label>
+              <input type="text" id="invDest" maxlength="30" dir="auto" autocomplete="off" placeholder="منفذ أو دولة…" spellcheck="false">
+              <div class="results invsug" id="invDestSug"></div>
+            </div>
+          </div>
+          <details class="firstcount">
+            <summary>تفاصيل إضافية (نوع البيان، رقم الفاتورة)</summary>
+            <div class="fieldgrid">
+              <label class="field" for="invType">نوع البيان
+                <input type="text" id="invType" maxlength="20" value="عبور / Transit">
+              </label>
+              <label class="field full" for="invNo">رقم الفاتورة <span class="optional">(اتركها فاضية: الرقم بيمشي لحاله، AZ وعشر أرقام، وكل فاتورة بتزيد واحد)</span>
+                <input type="text" id="invNo" maxlength="20" inputmode="numeric" dir="ltr" style="text-align:right">
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <section class="step">
+          <h3><span class="stepno">5</span> باقي المبالغ <span class="optional">(اترك الفاضي فاضي)</span></h3>
+          <div class="fieldgrid" id="invItems"></div>
+          <details class="firstcount" id="invMoreBox">
+            <summary>المزيد من البنود</summary>
+            <div class="fieldgrid" id="invItemsMore"></div>
+          </details>
+          <p class="note" id="invSum"></p>
+        </section>
+
+        <section class="step">
+          <h3><span class="stepno">6</span> التوقيع والـ QR</h3>
+          <fieldset>
+            <legend>التوقيع <span class="optional">(عبد العزيز ابو مسامح)</span></legend>
+            <div class="chips" id="invSign">
+              <label><input type="radio" name="invSign" value="موسى"><span>موسى</span></label>
+              <label><input type="radio" name="invSign" value="محمد"><span>محمد</span></label>
+              <label><input type="radio" name="invSign" value="عيسى"><span>عيسى</span></label>
+              <label><input type="radio" name="invSign" value="أحمد"><span>أحمد</span></label>
+              <label><input type="radio" name="invSign" value="" checked><span>بدون توقيع</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>رمز QR لبيانات الفاتورة</legend>
+            <div class="chips seg" id="invQr">
+              <label><input type="radio" name="invQr" value="1"><span>مع QR</span></label>
+              <label><input type="radio" name="invQr" value="0" checked><span>بدون</span></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="step">
+          <h3><span class="stepno">7</span> ظهر الفاتورة</h3>
+          <div class="chips seg" id="invBack">
+            <label><input type="radio" name="invBack" value="1" checked><span>مع ظهر</span></label>
+            <label><input type="radio" name="invBack" value="0"><span>بدون</span></label>
+          </div>
+          <label class="field wide" for="invNotes">ملاحظات إضافية <span class="optional">(عن الحمل أو الفاتورة، بتنطبع على الظهر تحت التفاصيل التلقائية)</span>
+            <textarea id="invNotes" rows="4" maxlength="700" placeholder="اكتب ملاحظتك هون، أو اتركها فاضية وبتطلع سطور فاضية للكتابة باليد"></textarea>
+          </label>
+          <div class="stepper" role="group" aria-label="حجم خط الملاحظات">
+            <span>حجم خط الملاحظات</span>
+            <button type="button" id="invNoteMinus" aria-label="تصغير الخط">−</button>
+            <b id="invNoteSize" aria-live="polite">25</b>
+            <button type="button" id="invNotePlus" aria-label="تكبير الخط">+</button>
+          </div>
+        </section>
+
+        <div class="submitbar">
+          <div class="twobtn">
+            <button class="primary" type="button" id="invSave">تنزيل الفاتورة PDF</button>
+            <button class="primary" type="button" id="invSaveStamp">تنزيل PDF مختومة</button>
+            <button type="button" id="invReset">تفريغ الفاتورة</button>
+          </div>
+          <p class="hint" id="invStatus" role="status" style="text-align:start"></p>
+        </div>
+      </form>
+      <section class="invpreview" aria-label="معاينة الفاتورة">
+        <div class="invbar">
+          <button class="primary" type="button" id="invSaveTop">تنزيل الفاتورة PDF للطباعة</button>
+          <button class="primary" type="button" id="invSaveStampTop">تنزيل PDF مختومة</button>
+          <span class="hint" id="invStatusTop" role="status"></span>
+        </div>
+        <img id="invOut" alt="معاينة الفاتورة" width="1240" height="1754">
+        <img id="invOutBack" alt="معاينة ظهر الفاتورة" width="1240" height="1754" hidden>
+      </section>
+    </div>
   </div>
-
-  <div class="card">
-
-    <div class="section"><span>📋</span><span class="lbl">بيانات الفاتورة</span></div>
-    <div class="grid2">
-      <div class="field"><label class="flbl" for="docNo">بيان رقم *</label><input type="text" id="docNo" placeholder="562273"></div>
-      <div class="field"><label class="flbl" for="date">التاريخ</label><input type="date" id="date"><span class="hint">تلقائي (يمكن تغييره)</span></div>
-    </div>
-
-    <div class="section"><span>💰</span><span class="lbl">المبلغ</span></div>
-    <div class="field"><label class="flbl" for="amount">مبلغ أتعاب التخليص (ريال سعودي) *</label><input type="number" id="amount" placeholder="0.00" min="0" step="0.01" class="narrow"></div>
-    <div id="calcBox" class="calcBox hidden">
-      <p class="note">سيُعبّأ هذا المبلغ في الخانات الثلاث:</p>
-      <div class="calcRow"><span class="l">اتعاب التخليص</span><span class="v" id="c1"></span></div>
-      <div class="calcRow"><span class="l">إجمالي مبلغ الفاتورة</span><span class="v" id="c2"></span></div>
-      <div class="calcRow bold"><span class="l">إجمالي المبلغ شامل الضريبة</span><span class="v" id="c3"></span></div>
-    </div>
-
-    <div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px">
-      <div class="section" style="margin:0"><span>🚛</span><span class="lbl">السائقون والمركبات</span></div>
-      <button class="addBtn" id="addDriverBtn" type="button">+ إضافة سائق</button>
-    </div>
-    <div id="driversList"></div>
-
-    <div id="errorBox" class="errorBox hidden"></div>
-    <div id="successBox" class="successBox hidden"></div>
-
-    <div class="btnRow">
-      <button class="pdfBtn" id="pdfBtn" type="button">📄 تحميل PDF</button>
-      <button class="xlsBtn" id="xlsBtn" type="button">📊 تحميل Excel</button>
-      <button class="resetBtn" id="resetBtn" type="button">🔄 تفريغ</button>
-    </div>
-    <div id="result"></div>
-
-  </div>
-</div>
-
-<script src="../../shared/azi.js?v=5"></script>
-<script src="../../shared/brand/header.jpg.js"></script>
-<script src="template.xlsx.js"></script>
-<script src="bot.js"></script>
+</main>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="logo.js"></script>
+<script src="invoice.js?v=1"></script>
 </body>
 </html>
