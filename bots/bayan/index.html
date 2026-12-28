@@ -67,7 +67,6 @@
       <button class="resetBtn" id="reset" type="button">🧹 تفريغ الحقول</button>
     </div>
     <div id="dlwrap"></div>
-    <div id="credit"></div>
   </div>
 </div>
 
@@ -2431,7 +2430,6 @@ var qrcode = function() {
 (function () {
   const { PDFDocument, rgb } = PDFLib;
   const msgs = AZI.messages(document.getElementById("errorBox"), document.getElementById("successBox"));
-  AZI.credit.mount(document.getElementById("credit"));
 
   // نوع لوحة المركبة ثابت دائماً (مش من الحقول)
   const FIXED = { plate_type: "نقل عام" };

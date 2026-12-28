@@ -10,7 +10,6 @@ const $ = id => document.getElementById(id);
 const msg = AZI.messages($("errorBox"), $("successBox"));
 let drivers = [{ carNo: "", name: "" }];
 
-AZI.credit.mount($("credit"));
 $("date").value = AZI.today();
 
 // ---------- السائقون ----------
